@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription des élèves du CSP Ste Luci</title>
+    <!-- Police de caractères Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS pour un design rapide et professionnel -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Fond sombre */
+        }
+        .container-card {
+            border-radius: 1.5rem;
+            background-color: #1e293b; /* Carte plus foncée */
+            color: #e2e8f0; /* Texte clair */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2), 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        .input-field {
+            @apply w-full px-5 py-3 border border-gray-600 bg-gray-700 text-gray-200 rounded-xl focus:outline-none focus:ring-3 focus:ring-indigo-400 transition-all duration-300;
+        }
+        .input-field::placeholder {
+            color: #94a3b8;
+        }
+        .btn {
+            @apply px-8 py-3 rounded-full font-semibold transition-all duration-300 transform hover:scale-105;
+        }
+        .btn-primary {
+            @apply bg-indigo-600 text-white hover:bg-indigo-700;
+        }
+        .btn-delete {
+            @apply text-red-400 hover:text-red-500 transition-colors duration-300;
+        }
+        .modal-btn {
+            @apply px-4 py-2 rounded-md font-semibold transition-colors duration-200;
+        }
+        dialog {
+            border: none;
+            background-color: #1e293b;
+            color: #e2e8f0;
+        }
+        dialog::backdrop {
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+        th, td {
+            border-bottom: 1px solid #334155;
+        }
+        thead th {
+            color: #94a3b8;
+            background-color: #1f2937;
+        }
+        tbody tr:nth-child(even) {
+            background-color: #1e293b;
+        }
+        tbody tr:nth-child(odd) {
+            background-color: #17212f;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 min-h-screen p-4 sm:p-8 flex flex-col items-center">
+
+    <!-- Conteneur principal de l'application -->
+    <main class="w-full max-w-7xl flex flex-col items-center space-y-10">
+
+        <!-- En-tête et titre de la page -->
+        <header class="text-center w-full mt-8 mb-4">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-white mb-2">
+                Inscription des élèves du CSP Ste Luci
+            </h1>
+            <p class="text-lg text-gray-400 font-light">
+                Gérez facilement les inscriptions et consultez la liste des élèves en temps réel.
+            </p>
+            <p id="user-info" class="text-sm text-gray-500 mt-4 font-mono">
+                ID Utilisateur : Chargement...
+            </p>
+        </header>
+
+        <!-- Conteneur flexible pour le formulaire et la table, côte à côte sur les grands écrans -->
+        <div class="w-full flex flex-col md:flex-row md:space-x-8 space-y-8 md:space-y-0">
+            <!-- Formulaire d'inscription -->
+            <div class="p-8 sm:p-12 w-full md:w-1/3 container-card">
+                <h2 class="text-2xl font-bold mb-6">Formulaire d'inscription</h2>
+                <form id="student-form" class="space-y-6">
+                    <div>
+                        <label for="nom" class="block text-sm font-medium text-gray-400 mb-2">Nom et Prénom</label>
+                        <input type="text" id="nom" class="input-field" required placeholder="Ex. : Jean Dupont">
+                    </div>
+                    <div>
+                        <label for="classe" class="block text-sm font-medium text-gray-400 mb-2">Classe</label>
+                        <input type="text" id="classe" class="input-field" required placeholder="Ex. : 5e année - Sciences">
+                    </div>
+                    <div>
+                        <label for="date_naissance" class="block text-sm font-medium text-gray-400 mb-2">Date de naissance</label>
+                        <input type="date" id="date_naissance" class="input-field" required>
+                    </div>
+                    <div>
+                        <label for="lieu_naissance" class="block text-sm font-medium text-gray-400 mb-2">Lieu de naissance</label>
+                        <input type="text" id="lieu_naissance" class="input-field" required placeholder="Ex. : Cotonou">
+                    </div>
+                    <div class="pt-4">
+                        <button type="submit" class="w-full btn btn-primary flex items-center justify-center space-x-2">
+                            <!-- Icône SVG pour le bouton -->
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                            </svg>
+                            <span>Enregistrer l'élève</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tableau des élèves inscrits -->
+            <div class="p-8 sm:p-12 w-full md:w-2/3 container-card">
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 space-y-4 sm:space-y-0">
+                    <h2 class="text-2xl font-bold">Liste des Élèves</h2>
+                    <div class="flex items-center space-x-4">
+                        <input type="text" id="search-input" placeholder="Rechercher par nom ou classe..." class="input-field max-w-xs px-4 py-2 text-sm">
+                        <button id="export-btn" class="btn bg-gray-700 text-gray-300 hover:bg-gray-600">
+                            Exporter
+                        </button>
+                        <button id="reset-btn" class="btn bg-red-800 text-white hover:bg-red-700">
+                            Réinitialiser
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="loading-message" class="text-center text-gray-400 font-medium my-12 hidden">
+                    <svg class="animate-spin h-10 w-10 text-indigo-400 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <p class="mt-4 text-xl">Chargement des données...</p>
+                </div>
+                <div class="overflow-x-auto rounded-lg border border-gray-700">
+                    <table class="min-w-full divide-y divide-gray-700">
+                        <thead class="bg-gray-800">
+                            <tr>
+                                <th scope="col" class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">Nom</th>
+                                <th scope="col" class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">Date de naissance</th>
+                                <th scope="col" class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">Lieu de naissance</th>
+                                <th scope="col" class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">Classe</th>
+                                <th scope="col" class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">Date d'inscription</th>
+                                <th scope="col" class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-table-body" class="bg-gray-800 divide-y divide-gray-700">
+                            <!-- Les données des élèves seront insérées ici par JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Modal personnalisé pour les messages de confirmation -->
+    <dialog id="message-modal" class="rounded-2xl shadow-2xl p-8 max-w-sm w-full transition-transform transform scale-95 opacity-0">
+        <div class="text-center">
+            <div id="modal-icon" class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-800">
+                <svg class="h-6 w-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h3 id="modal-title" class="mt-4 text-xl font-bold text-white"></h3>
+            <p id="modal-message" class="mt-2 text-gray-400"></p>
+        </div>
+        <div class="mt-6 flex justify-center">
+            <button id="modal-close-btn" class="modal-btn bg-gray-700 text-gray-300 hover:bg-gray-600">Fermer</button>
+        </div>
+    </dialog>
+
+    <!-- Scripts Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, deleteDoc, doc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Définition des variables globales pour Firebase
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Configuration et initialisation de Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Afficher les logs de débogage pour Firestore
+        setLogLevel('Debug');
+
+        // Récupération des éléments du DOM
+        const form = document.getElementById('student-form');
+        const studentsTableBody = document.getElementById('students-table-body');
+        const userInfoSpan = document.getElementById('user-info');
+        const loadingMessage = document.getElementById('loading-message');
+        const messageModal = document.getElementById('message-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+        const modalIcon = document.getElementById('modal-icon');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
+        const searchInput = document.getElementById('search-input');
+        const exportBtn = document.getElementById('export-btn');
+        const resetBtn = document.getElementById('reset-btn');
+
+        // Variable pour stocker toutes les données des élèves
+        let allStudents = [];
+
+        // Fonction pour afficher le modal personnalisé avec un style
+        const showMessage = (title, message, isSuccess = true) => {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            if (isSuccess) {
+                modalIcon.innerHTML = `<svg class="h-6 w-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+                modalIcon.classList.remove('bg-red-800');
+                modalIcon.classList.add('bg-green-800');
+            } else {
+                modalIcon.innerHTML = `<svg class="h-6 w-6 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+                modalIcon.classList.remove('bg-green-800');
+                modalIcon.classList.add('bg-red-800');
+            }
+
+            messageModal.showModal();
+            // Animation d'entrée
+            setTimeout(() => {
+                messageModal.style.transform = 'scale(1)';
+                messageModal.style.opacity = '1';
+            }, 10);
+        };
+
+        // Fermeture du modal avec animation
+        modalCloseBtn.addEventListener('click', () => {
+            messageModal.style.transform = 'scale(0.95)';
+            messageModal.style.opacity = '0';
+            setTimeout(() => {
+                messageModal.close();
+            }, 300);
+        });
+
+        // Fonction pour formater la date d'inscription
+        const formatDate = (timestamp) => {
+            const date = new Date(timestamp.seconds * 1000);
+            return date.toLocaleDateString('fr-FR', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        };
+
+        // Gérer l'état d'authentification de l'utilisateur
+        let userId = null;
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                userId = user.uid;
+                userInfoSpan.textContent = `ID Utilisateur : ${userId}`;
+                console.log(`Utilisateur authentifié : ${userId}`);
+                // Démarrer l'écoute des données Firestore une fois l'utilisateur connecté
+                startFirestoreListener();
+            } else {
+                // Si pas d'utilisateur, se connecter
+                console.log("Aucun utilisateur, connexion anonyme...");
+                try {
+                    // On se connecte anonymement, ce qui fonctionne avec n'importe quel hébergeur
+                    await signInAnonymously(auth);
+                } catch (error) {
+                    console.error("Erreur d'authentification : ", error);
+                    showMessage("Erreur d'authentification", "Impossible de se connecter au service. Veuillez réessayer.", false);
+                }
+            }
+        });
+
+        // Fonction de rendu de la table
+        const renderStudents = (studentsToRender) => {
+            studentsTableBody.innerHTML = '';
+            if (studentsToRender.length === 0) {
+                studentsTableBody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-gray-500 italic">Aucun élève trouvé.</td></tr>`;
+                return;
+            }
+
+            // Trier les élèves par nom de manière alphabétique
+            studentsToRender.sort((a, b) => a.nom.localeCompare(b.nom));
+
+            let isEvenRow = false;
+            studentsToRender.forEach((student) => {
+                const row = document.createElement('tr');
+                row.classList.add(isEvenRow ? 'bg-gray-800' : 'bg-gray-700'); // Alternance de couleurs pour la table
+                isEvenRow = !isEvenRow;
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">${student.nom}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${student.dateNaissance}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${student.lieuNaissance}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${student.classe}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">${formatDate(student.dateInscription)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <button data-id="${student.id}" class="delete-btn btn-delete font-semibold">Supprimer</button>
+                    </td>
+                `;
+                studentsTableBody.appendChild(row);
+            });
+        };
+
+        // Fonction pour écouter les données en temps réel depuis Firestore
+        const startFirestoreListener = () => {
+            if (!userId) {
+                console.error("ID Utilisateur non disponible. Impossible d'écouter les données.");
+                return;
+            }
+
+            loadingMessage.classList.remove('hidden');
+            const studentsCollectionPath = `/artifacts/${appId}/users/${userId}/students`;
+            const q = query(collection(db, studentsCollectionPath));
+
+            onSnapshot(q, (querySnapshot) => {
+                loadingMessage.classList.add('hidden');
+                allStudents = [];
+                if (querySnapshot.empty) {
+                    studentsTableBody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-gray-500 italic">Aucun élève enregistré pour le moment.</td></tr>`;
+                    return;
+                }
+                
+                querySnapshot.forEach((doc) => {
+                    allStudents.push({ id: doc.id, ...doc.data() });
+                });
+                
+                // Rendre les données une fois chargées
+                renderStudents(allStudents);
+            }, (error) => {
+                console.error("Erreur lors de la récupération des données : ", error);
+                loadingMessage.classList.add('hidden');
+                showMessage("Erreur de synchronisation", "Les données n'ont pas pu être chargées. Vérifiez votre connexion.", false);
+            });
+        };
+
+        // Soumission du formulaire pour ajouter un élève
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!userId) {
+                showMessage("Erreur", "L'authentification est en cours. Veuillez patienter.", false);
+                return;
+            }
+            
+            const nom = document.getElementById('nom').value;
+            const dateNaissance = document.getElementById('date_naissance').value;
+            const lieuNaissance = document.getElementById('lieu_naissance').value;
+            const classe = document.getElementById('classe').value;
+
+            if (!nom || !dateNaissance || !lieuNaissance || !classe) {
+                showMessage("Validation requise", "Veuillez remplir tous les champs du formulaire.", false);
+                return;
+            }
+
+            const studentData = {
+                nom,
+                dateNaissance,
+                lieuNaissance,
+                classe,
+                dateInscription: new Date()
+            };
+
+            try {
+                const studentsCollectionPath = `/artifacts/${appId}/users/${userId}/students`;
+                await addDoc(collection(db, studentsCollectionPath), studentData);
+                showMessage("Succès", "L'élève a été enregistré avec succès !");
+                form.reset();
+            } catch (error) {
+                console.error("Erreur lors de l'ajout de l'élève : ", error);
+                showMessage("Erreur", "Une erreur est survenue lors de l'enregistrement de l'élève. " + error.message, false);
+            }
+        });
+
+        // Gérer la suppression d'un élève
+        studentsTableBody.addEventListener('click', async (e) => {
+            if (e.target.classList.contains('delete-btn')) {
+                const studentId = e.target.getAttribute('data-id');
+                if (!userId) {
+                    showMessage("Erreur", "L'authentification est en cours. Veuillez patienter.", false);
+                    return;
+                }
+                
+      
